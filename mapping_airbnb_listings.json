@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": { "type": "keyword" },
+      "name": {
+        "type": "text",
+        "fields": { "raw": { "type": "keyword", "ignore_above": 256 } }
+      },
+      "description": { "type": "text" },
+      "host_id": { "type": "keyword" },
+      "host_name": {
+        "type": "text",
+        "fields": { "raw": { "type": "keyword", "ignore_above": 256 } }
+      },
+      "neighbourhood_group": { "type": "keyword" },
+      "neighbourhood": { "type": "keyword" },
+      "latitude": { "type": "float" },
+      "longitude": { "type": "float" },
+      "room_type": { "type": "keyword" },
+      "price": { "type": "float" },
+      "minimum_nights": { "type": "integer" },
+      "number_of_reviews": { "type": "integer" },
+      "last_review": { "type": "date", "format": "strict_date_optional_time||epoch_millis" },
+      "reviews_per_month": { "type": "float" },
+      "calculated_host_listings_count": { "type": "integer" },
+      "availability_365": { "type": "integer" },
+      "target_city": { "type": "keyword" },
+      "location": { "type": "geo_point" }
+    }
+  }
+}

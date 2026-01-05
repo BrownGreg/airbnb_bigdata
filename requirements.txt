@@ -1,0 +1,4 @@
+pandas>=2.2.0
+pyarrow>=15.0.0
+# Pin client to 8.x for ES 8.x servers; 9.x sends incompatible headers
+elasticsearch>=8.12,<9
