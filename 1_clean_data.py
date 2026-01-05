@@ -65,6 +65,8 @@ def load_city(path: pathlib.Path, city: str) -> pd.DataFrame:
     df["target_city"] = city
 
     df["price"] = clean_price(df["price"])
+    df = df[df["price"].notna()].copy()
+    df.reset_index(drop=True, inplace=True)
     df["latitude"] = to_numeric(df["latitude"])
     df["longitude"] = to_numeric(df["longitude"])
     df["location"] = build_location(df["latitude"], df["longitude"])
@@ -82,11 +84,15 @@ def load_city(path: pathlib.Path, city: str) -> pd.DataFrame:
     return df
 
 
-def main(paris_path: pathlib.Path, lyon_path: pathlib.Path, output_path: pathlib.Path) -> None:
-    paris_df = load_city(paris_path, "paris")
-    lyon_df = load_city(lyon_path, "lyon")
+def main(city_specs: list[tuple[str, pathlib.Path]], output_path: pathlib.Path) -> None:
+    if not city_specs:
+        raise ValueError("At least one city source must be provided.")
 
-    combined = pd.concat([paris_df, lyon_df], ignore_index=True)
+    frames = []
+    for city_name, path in city_specs:
+        frames.append(load_city(path, city_name.lower()))
+
+    combined = pd.concat(frames, ignore_index=True)
     combined.to_parquet(output_path, index=False)
     print(f"Wrote cleaned data to {output_path}")
 
@@ -111,6 +117,28 @@ if __name__ == "__main__":
         default=pathlib.Path("airbnb_clean.parquet"),
         help="Output parquet path",
     )
+    parser.add_argument(
+        "--city",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help="Additional city source, e.g. --city berlin=data/listings_berlin.csv (can be repeated)",
+    )
     args = parser.parse_args()
 
-    main(args.paris, args.lyon, args.out)
+    city_specs: list[tuple[str, pathlib.Path]] = [
+        ("paris", args.paris),
+        ("lyon", args.lyon),
+    ]
+
+    for entry in args.city:
+        if "=" not in entry:
+            raise ValueError(f"Invalid --city value '{entry}'. Expected format NAME=PATH.")
+        name, path_str = entry.split("=", 1)
+        name = name.strip()
+        path = pathlib.Path(path_str.strip())
+        if not name:
+            raise ValueError(f"City name is empty in '{entry}'.")
+        city_specs.append((name, path))
+
+    main(city_specs, args.out)
